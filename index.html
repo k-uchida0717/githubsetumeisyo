@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GitHubでアプリを公開する ガイド</title>
+<style>
+:root{
+  --ocean1:#053b73; --ocean2:#0a6fb5; --sky:#19a7d4; --teal:#17c3b2;
+  --sun1:#ffb03a; --sun2:#ffd23f; --sun3:#ffe98a;
+  --ink:#1a2a3a; --sub:#5b6b7b; --line:#e3e9f0; --card:#ffffff;
+  --bg:#eef5fb; --good:#16a06f; --warn:#e8760c; --warnbg:#fff4e5;
+  --grad:linear-gradient(120deg,var(--ocean1),var(--ocean2) 42%,var(--sky) 62%,var(--sun1) 88%,var(--sun2));
+  --gradsoft:linear-gradient(120deg,#0a6fb5,#19a7d4 55%,#ffb03a);
+  --fs:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:"Yu Gothic","Hiragino Kaku Gothic ProN","Noto Sans JP","Meiryo",sans-serif;
+  color:var(--ink);font-size:var(--fs);line-height:1.75;-webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(1100px 500px at 8% -8%,rgba(25,167,212,.20),transparent 60%),
+    radial-gradient(1000px 520px at 108% 8%,rgba(255,210,63,.22),transparent 55%),
+    var(--bg);}
+button{font-family:inherit;cursor:pointer}
+a{color:var(--ocean2)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 clamp(14px,3vw,30px) 60px}
+/* Hero */
+.hero{position:relative;margin:0 0 22px;padding:clamp(22px,4vw,40px) clamp(20px,4vw,44px);
+  border-radius:0 0 30px 30px;color:#fff;overflow:hidden;background:var(--grad);
+  box-shadow:0 18px 46px rgba(8,60,110,.30)}
+.hero::after{content:"";position:absolute;inset:0;background:
+  radial-gradient(600px 240px at 88% -30%,rgba(255,255,255,.35),transparent 60%);pointer-events:none}
+.hero .eyebrow{font-size:13px;letter-spacing:.14em;opacity:.92;font-weight:700}
+.hero h1{margin:.28em 0 .15em;font-size:clamp(23px,4.4vw,38px);line-height:1.2;letter-spacing:.01em}
+.hero p{margin:.2em 0 0;opacity:.95;font-size:clamp(13px,2vw,16px);max-width:60ch}
+.hero .meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.hero .chip{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.32);border-radius:999px;
+  padding:5px 13px;font-size:12.5px;font-weight:600;backdrop-filter:blur(3px)}
+/* progress */
+.progwrap{display:flex;align-items:center;gap:14px;margin:18px 0 6px}
+.progbar{flex:1;height:12px;border-radius:99px;background:#dce6ef;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.08)}
+.progfill{height:100%;width:0;border-radius:99px;background:var(--grad);transition:width .5s cubic-bezier(.4,1.2,.4,1)}
+.progtxt{font-weight:800;font-size:14px;color:var(--ocean1);white-space:nowrap}
+.resetbtn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font-size:12.5px;color:var(--sub)}
+/* layout */
+.grid{display:grid;grid-template-columns:296px 1fr;gap:22px;align-items:start}
+/* stepper */
+.stepper{position:sticky;top:14px;display:flex;flex-direction:column;gap:8px}
+.stepper .st{display:flex;gap:12px;align-items:center;padding:11px 13px;border-radius:14px;background:var(--card);
+  border:1px solid var(--line);cursor:pointer;transition:.15s;text-align:left;width:100%}
+.stepper .st:hover{border-color:var(--sky);transform:translateX(2px)}
+.stepper .st.active{background:var(--gradsoft);color:#fff;border-color:transparent;box-shadow:0 8px 22px rgba(10,111,181,.32)}
+.stepper .st.active .num{background:#fff;color:var(--ocean2)}
+.stepper .num{flex:0 0 auto;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:14px;background:#eaf1f8;color:var(--ocean2)}
+.stepper .st.done .num{background:var(--good);color:#fff}
+.stepper .st.active.done .num{background:#fff;color:var(--good)}
+.stepper .lbl{font-size:13.5px;font-weight:700;line-height:1.35}
+.stepper .num svg{width:16px;height:16px}
+/* content card */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;
+  box-shadow:0 12px 34px rgba(12,60,110,.09)}
+.phead{padding:22px clamp(18px,3vw,30px);background:linear-gradient(120deg,#f3f9ff,#fff7e9);
+  border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:flex-start}
+.phead .pico{flex:0 0 auto;width:52px;height:52px;border-radius:15px;background:var(--gradsoft);display:flex;
+  align-items:center;justify-content:center;color:#fff;box-shadow:0 8px 18px rgba(10,111,181,.28)}
+.phead .pico svg{width:27px;height:27px}
+.phead h2{margin:0;font-size:clamp(18px,2.6vw,24px)}
+.phead .psub{color:var(--sub);font-size:13.5px;margin-top:3px}
+.pbody{padding:clamp(18px,3vw,30px)}
+.sec{margin:0 0 22px}
+.sec h3{display:flex;align-items:center;gap:9px;font-size:15px;margin:0 0 11px;letter-spacing:.02em}
+.sec h3 .tag{font-size:11px;font-weight:800;color:#fff;padding:3px 9px;border-radius:7px;letter-spacing:.04em}
+.tag.do{background:var(--ocean2)}.tag.where{background:var(--teal)}.tag.chk{background:var(--good)}.tag.warn{background:var(--warn)}
+ol.steps2,ul.plain{margin:0;padding-left:2px;list-style:none}
+ol.steps2 li{counter-increment:s;display:flex;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line)}
+ol.steps2 li:last-child{border-bottom:none}
+ol.steps2 li::before{content:counter(s);flex:0 0 auto;width:24px;height:24px;border-radius:50%;
+  background:#eaf1f8;color:var(--ocean2);font-weight:800;font-size:12.5px;display:flex;align-items:center;justify-content:center;margin-top:2px}
+ol.steps2{counter-reset:s}
+.where{background:linear-gradient(120deg,#eafaf7,#e9f4ff);border:1px solid #cdeaf3;border-radius:13px;padding:12px 15px;
+  font-size:14px;display:flex;gap:11px;align-items:flex-start}
+.where b{color:var(--ocean1)}
+.crumb{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.crumb .k{background:#fff;border:1px solid #bfe0ec;border-radius:8px;padding:2px 9px;font-weight:700;font-size:13px;color:var(--ocean1)}
+.crumb .arw{color:var(--sky);font-weight:800}
+.checklist{display:flex;flex-direction:column;gap:9px}
+.checklist label{display:flex;gap:11px;align-items:flex-start;background:#f6faff;border:1px solid var(--line);
+  border-radius:12px;padding:11px 13px;cursor:pointer;transition:.12s}
+.checklist label:hover{border-color:var(--sky)}
+.checklist input{margin-top:3px;width:19px;height:19px;accent-color:var(--good);flex:0 0 auto}
+.checklist label.ok{background:#eafaf1;border-color:#b7e6cd}
+.checklist .ct{font-size:14px}
+.warnbox{background:var(--warnbg);border:1px solid #ffd9a8;border-radius:13px;padding:12px 15px;font-size:13.8px;
+  display:flex;gap:11px;align-items:flex-start}
+.warnbox svg{flex:0 0 auto;color:var(--warn);width:20px;height:20px;margin-top:2px}
+.pfoot{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:16px clamp(18px,3vw,30px);
+  border-top:1px solid var(--line);background:#fafcff;flex-wrap:wrap}
+.btn{border:none;border-radius:12px;padding:12px 20px;font-weight:800;font-size:14.5px}
+.btn.prev{background:#eef3f8;color:var(--sub)}
+.btn.done{background:var(--gradsoft);color:#fff;box-shadow:0 8px 20px rgba(10,111,181,.30)}
+.btn.done.isdone{background:var(--good);box-shadow:0 8px 20px rgba(22,160,111,.30)}
+.btn.next{background:var(--ocean1);color:#fff}
+.pfoot .rightbtns{display:flex;gap:10px;flex-wrap:wrap}
+/* URL generator */
+.tools{margin:22px 0;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.tool{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;box-shadow:0 8px 24px rgba(12,60,110,.07)}
+.tool h4{margin:0 0 12px;font-size:15px;display:flex;align-items:center;gap:8px}
+.tool .dot{width:10px;height:10px;border-radius:50%;background:var(--sun1)}
+.tool label{display:block;font-size:12px;color:var(--sub);margin:8px 0 4px;font-weight:700}
+.tool input{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:11px;font-size:15px;font-family:inherit}
+.tool input:focus{outline:none;border-color:var(--sky);box-shadow:0 0 0 4px rgba(25,167,212,.13)}
+.urlout{margin-top:14px;background:linear-gradient(120deg,#053b73,#0a6fb5 60%,#ffb03a);color:#fff;border-radius:13px;
+  padding:14px 15px;font-weight:700;word-break:break-all;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.urlout .copy{background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:9px;padding:6px 12px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.reflist{font-size:13.6px;line-height:1.9;margin:0;padding-left:0;list-style:none}
+.reflist li{display:flex;gap:9px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.reflist li:last-child{border-bottom:none}
+.reflist .k{flex:0 0 auto;color:var(--good)}
+/* troubleshooting */
+.trouble{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;
+  box-shadow:0 10px 30px rgba(12,60,110,.08)}
+.trouble .th{padding:18px 22px;background:linear-gradient(120deg,#fff3e0,#eaf4ff);font-size:17px;font-weight:800;
+  display:flex;align-items:center;gap:10px}
+.acc{border-top:1px solid var(--line)}
+.acc>button{width:100%;text-align:left;background:#fff;border:none;padding:15px 22px;font-size:14.5px;font-weight:700;
+  display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--ink)}
+.acc>button:hover{background:#f7fbff}
+.acc .caret{transition:.2s;color:var(--sky);font-weight:800}
+.acc.open .caret{transform:rotate(90deg)}
+.acc .abody{max-height:0;overflow:hidden;transition:max-height .3s ease;background:#fafcff}
+.acc.open .abody{max-height:420px}
+.acc .abody .inner{padding:4px 22px 18px;font-size:14px;color:#33465a}
+.footnote{text-align:center;color:var(--sub);font-size:12.5px;margin-top:30px;line-height:1.8}
+.celebrate{display:none;margin:22px 0;padding:22px;border-radius:20px;text-align:center;color:#fff;
+  background:var(--grad);box-shadow:0 14px 36px rgba(10,111,181,.28)}
+.celebrate.show{display:block;animation:pop .5s ease}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}
+.celebrate h3{margin:0 0 6px;font-size:22px}
+@media(max-width:820px){
+  .grid{grid-template-columns:1fr}
+  .stepper{position:static;flex-direction:row;overflow-x:auto;padding-bottom:6px}
+  .stepper .st{flex:0 0 auto;min-width:150px}
+  .stepper .lbl{font-size:12.5px}
+  .tools{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="eyebrow">GITHUB PAGES ＋ PWA　公開ガイド</div>
+  <h1>作ったHTMLアプリを、<br>GitHubでネット公開する手順</h1>
+  <p>ファイルの準備から、リポジトリ作成・アップロード・GitHub Pages公開・スマホへのインストールまで。必要なチェック箇所と「どこを操作するか」を一つずつ確認しながら進められます。</p>
+  <div class="meta">
+    <span class="chip">所要 約15分</span>
+    <span class="chip">無料</span>
+    <span class="chip">パソコンのブラウザだけでOK</span>
+    <span class="chip">Gitの知識 不要</span>
+  </div>
+</header>
+<div class="wrap">
+  <div class="progwrap">
+    <div class="progtxt" id="ptxt">0 / 8 完了</div>
+    <div class="progbar"><div class="progfill" id="pfill"></div></div>
+    <button class="resetbtn" id="reset">進捗をリセット</button>
+  </div>
+
+  <div class="celebrate" id="celebrate">
+    <h3>公開完了、おめでとうございます！</h3>
+    <div>全ステップを達成しました。あなたのアプリは <b id="celeurl">https://ユーザー名.github.io/リポジトリ名/</b> で世界に公開されています。</div>
+  </div>
+
+  <div class="grid">
+    <nav class="stepper" id="stepper"></nav>
+    <main>
+      <section class="panel">
+        <div class="phead">
+          <div class="pico" id="pico"></div>
+          <div><h2 id="ptitle"></h2><div class="psub" id="psub"></div></div>
+        </div>
+        <div class="pbody" id="pbody"></div>
+        <div class="pfoot">
+          <button class="btn prev" id="prev">← 前へ</button>
+          <div class="rightbtns">
+            <button class="btn done" id="markdone"></button>
+            <button class="btn next" id="next">次へ →</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="tools">
+        <div class="tool">
+          <h4><span class="dot"></span>あなたの公開URLを作る</h4>
+          <label>GitHubユーザー名</label>
+          <input id="uname" placeholder="例：k-uchida0717" autocomplete="off">
+          <label>リポジトリ名</label>
+          <input id="rname" placeholder="例：betsuhyo2-app" autocomplete="off">
+          <div class="urlout"><span id="urlout">https://ユーザー名.github.io/リポジトリ名/</span>
+            <button class="copy" id="urlcopy">コピー</button></div>
+        </div>
+        <div class="tool">
+          <h4><span class="dot"></span>公開前 必須チェック</h4>
+          <ul class="reflist" id="refchecks"></ul>
+        </div>
+      </div>
+
+      <div class="trouble" id="trouble">
+        <div class="th">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e8760c" stroke-width="2.2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+          うまくいかないとき（よくある原因と対処）
+        </div>
+        <div id="accs"></div>
+      </div>
+
+      <div class="footnote">
+        このガイドはブラウザ内で完結し、進捗はこの端末に自動保存されます（他の人には共有されません）。<br>
+        GitHub Pages は Public（公開）リポジトリなら無料で利用できます。データ自体は公開情報でも、閲覧を限定したい場合はアクセス制限のあるサービスをご検討ください。
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+const I = {
+  prep:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h10l6 6v10a0 0 0 0 1 0 0H4z"/><path d="M14 4v6h6"/><path d="M8 14h8M8 18h5"/></svg>',
+  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>',
+  repo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h11a2 2 0 0 1 2 2v16l-4-3-4 3V5a2 2 0 0 0-2-2H6z"/><path d="M6 3a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h1"/></svg>',
+  upload:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>',
+  phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg>',
+  refresh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>'
+};
+function crumb(parts){return '<span class="crumb">'+parts.map((p,i)=>(i?'<span class="arw">›</span>':'')+'<span class="k">'+p+'</span>').join('')+'</span>';}
+const STEPS=[
+ {t:'ファイルを準備する',s:'公開したいHTMLアプリ一式を手元にそろえる',ic:I.prep,
+  todo:['公開したいアプリのファイルを1つのフォルダにまとめます。','PWA（スマホにインストールできる形）なら、index.html / manifest.webmanifest / sw.js / アイコン画像 が入っています。','ZIPで受け取っている場合は、先に「解凍」しておきます（ZIPのままは不可）。'],
+  where:['この作業は', 'あなたのパソコン上'],
+  checks:['入口のファイル名が index.html になっている','ファイル内のパスが相対指定（./ で始まる等。絶対パスやC:￥…は不可）','画像やmanifestなど必要ファイルがそろっている'],
+  warns:['index.html が無い、または名前が違うと、公開してもページが開けません。']},
+ {t:'GitHubにログイン',s:'アカウントを用意する（無料）',ic:I.user,
+  todo:['ブラウザで github.com を開きます。','アカウントがなければ「Sign up」で無料登録（メール認証まで）。','すでにあれば「Sign in」でログインします。'],
+  where:['開く場所', 'github.com（ブラウザ）'],
+  checks:['自分のユーザー名を確認した（公開URLに使われます）','ログインできている（右上に自分のアイコンが出る）'],
+  warns:['ユーザー名は公開URLの一部になります（https://ユーザー名.github.io/…）。']},
+ {t:'リポジトリを作成',s:'アプリの置き場所（入れ物）を新規作成',ic:I.repo,
+  todo:['右上の「＋」→「New repository」を開きます。','Repository name を入力（例：betsuhyo2-app）。','Visibility は「Public（公開）」を選択。','README・.gitignore・license は「無し」でOK。','「Create repository」を押します。'],
+  where:['操作場所', crumb(['＋','New repository'])],
+  checks:['Visibility が Public になっている（Freeプランで Pages を使う条件）','リポジトリ名を覚えた（公開URLに使われます）'],
+  warns:['Private（非公開）だと、無料プランでは GitHub Pages を公開できません。']},
+ {t:'ファイルをアップロード',s:'中身を入れ物に入れる（ここが最重要）',ic:I.upload,
+  todo:['作成直後の画面で「uploading an existing file」をクリック。','解凍したフォルダを開き、中のファイルを全部選んでドラッグ&ドロップ。','画面下の緑ボタン「Commit changes」を押します。'],
+  where:['操作場所', crumb(['リポジトリ画面','uploading an existing file'])],
+  checks:['index.html が一覧の最上位（ルート直下）に見えている','フォルダごとではなく「中身のファイル」を上げた','必要ファイルが全部アップされている'],
+  warns:['フォルダごとドラッグすると index.html が階層の奥に入り、ページが開けません。必ずフォルダを開いて中身を選びます。']},
+ {t:'GitHub Pages を有効化',s:'「ただの置き場所」を「Webサイト」に変える',ic:I.gear,
+  todo:['上部メニュー「Settings（設定）」を開きます。','左メニューを下にたどり「Pages（ページ）」を選択。','Source（ソース）を「Deploy from a branch（ブランチからデプロイ）」に。','Branch（支店）を「main」、フォルダを「/ (root＝根)」に設定。','「Save（保存）」を押します。'],
+  where:['操作場所', crumb(['Settings','Pages','Branch: main','/ (root)','Save'])],
+  checks:['Source が「Deploy from a branch」','Branch = main、フォルダ = / (root)','保存できた（「保存されました」の表示）'],
+  warns:['Branch や フォルダの指定を間違えると、公開されず 404 になります。']},
+ {t:'公開を待つ・URL確認',s:'反映を待って、住所（URL）を確認',ic:I.clock,
+  todo:['保存後、数十秒〜最大10分ほどで公開されます。','Pages の画面を再読み込み（F5）します。','上部に緑枠で「Your site is live at …（公開されています）」とURLが出ます。'],
+  where:['確認場所', crumb(['Settings','Pages','ページ上部の緑枠'])],
+  checks:['URL が https://ユーザー名.github.io/リポジトリ名/ の形で出た','「Visit site（サイトを表示）」ボタンがある','HTTPS（鍵つき）になっている'],
+  warns:['最初の数分は 404 になることがあります。慌てず、少し待って再読み込みしてください。']},
+ {t:'動作を確認',s:'パソコンで開いて、ちゃんと動くか見る',ic:I.eye,
+  todo:['発行されたURLをパソコンのブラウザで開きます。','検索や表示など、主要な動作を試します。','うまくいかない場合は下の「うまくいかないとき」を参照。'],
+  where:['確認場所', 'パソコンのブラウザ（Edge / Chrome など）'],
+  checks:['トップ画面が正しく表示される','検索やボタンが動く','画像・アイコンが表示される'],
+  warns:['画面が真っ白なときは、パスが絶対指定になっている／ファイル名の大文字小文字違いが原因のことが多いです。']},
+ {t:'スマホにインストール',s:'ホーム画面に追加して“アプリ化”',ic:I.phone,
+  todo:['スマホで同じURLを開きます（URLをメールやLINEで自分に送ると簡単）。','iPhone（Safari）：共有ボタン →「ホーム画面に追加」→ 追加。','Android（Chrome）：右上「⋮」→「アプリをインストール」。'],
+  where:['操作場所', 'スマホのブラウザ（iOSはSafari / AndroidはChrome）'],
+  checks:['ホーム画面にアイコンが追加された','アイコンから全画面で起動できる','一度開いた後はオフラインでも動く'],
+  warns:['インストールの項目が出ないときは、HTTPSで開いているか・対応ブラウザか（iOSはSafari）を確認してください。']}
+];
+const TROUBLE=[
+ {q:'公開したのに 404（ページが見つかりません）になる',a:'①公開直後は反映待ちのことが多いので数分待って再読み込み。②index.html がリポジトリの最上位（ルート直下）にあるか確認。③Settings→Pages の Branch=main、フォルダ=/ (root) を再確認。'},
+ {q:'画面が真っ白／レイアウトが崩れる',a:'ファイル内のパスが絶対指定（/から始まる、またはC:￥…）になっていると、サブフォルダ公開で読み込めません。相対パス（./ など）にします。また、ファイル名の大文字・小文字の違いも原因になります（GitHubは区別します）。'},
+ {q:'アイコンやスタイルだけ表示されない',a:'manifest やアイコンのファイル名が、実際のファイル名と一致しているか確認します。アップロード漏れがないかもチェックしてください。'},
+ {q:'スマホで「インストール」「ホーム画面に追加」が出ない',a:'HTTPSのURLで開いているか、対応ブラウザか（iPhoneはSafari、AndroidはChrome）を確認。PWAとして必要な manifest.webmanifest と sw.js がアップされているかも確認します。'},
+ {q:'非公開（関係者だけ）にしたい',a:'GitHub Pages は無料プランだと Public 必須です。閲覧を限定したい場合は、Cloudflare Pages のアクセス制限や、社内イントラ配置などをご検討ください。'},
+ {q:'内容を更新したい',a:'同じリポジトリで対象ファイル（例：index.html）を開き、鉛筆アイコンや「Upload files」で上書きして Commit すれば、数分で自動的に反映されます。'}
+];
+
+const $=id=>document.getElementById(id);
+let cur=0, done=load('done',[]);
+function save(k,v){try{localStorage.setItem('ghg_'+k,JSON.stringify(v))}catch(e){}}
+function load(k,d){try{const v=localStorage.getItem('ghg_'+k);return v?JSON.parse(v):d}catch(e){return d}}
+
+function buildStepper(){
+  const el=$('stepper'); el.innerHTML='';
+  STEPS.forEach((s,i)=>{
+    const b=document.createElement('button'); b.className='st'+(i===cur?' active':'')+(done.includes(i)?' done':'');
+    b.innerHTML=`<span class="num">${done.includes(i)?'<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><path d=\"M20 6 9 17l-5-5\"/></svg>':(i+1)}</span><span class="lbl">${s.t}</span>`;
+    b.onclick=()=>{cur=i;renderStep();}; el.appendChild(b);
+  });
+}
+function renderStep(){
+  const s=STEPS[cur];
+  $('pico').innerHTML=s.ic; $('ptitle').textContent=`STEP ${cur+1}　${s.t}`; $('psub').textContent=s.s;
+  let h='';
+  h+=`<div class="sec"><h3><span class="tag do">やること</span></h3><ol class="steps2">${s.todo.map(t=>`<li><span>${t}</span></li>`).join('')}</ol></div>`;
+  h+=`<div class="sec"><h3><span class="tag where">どこを操作</span></h3><div class="where"><div>${I.gear.replace('currentColor','#17c3b2')}</div><div><b>${s.where[0]}：</b> ${s.where[1]}</div></div></div>`;
+  h+=`<div class="sec"><h3><span class="tag chk">チェック箇所</span></h3><div class="checklist">${s.checks.map((c,ci)=>{const on=(load('chk'+cur,[])||[]).includes(ci);return `<label class="${on?'ok':''}"><input type="checkbox" data-ci="${ci}" ${on?'checked':''}><span class="ct">${c}</span></label>`;}).join('')}</div></div>`;
+  h+=s.warns.map(w=>`<div class="warnbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><div>${w}</div></div>`).join('');
+  $('pbody').innerHTML=h;
+  $('pbody').querySelectorAll('input[type=checkbox]').forEach(cb=>cb.onchange=()=>{
+    let arr=load('chk'+cur,[]); const ci=+cb.dataset.ci;
+    if(cb.checked){if(!arr.includes(ci))arr.push(ci); cb.closest('label').classList.add('ok');}
+    else{arr=arr.filter(x=>x!==ci); cb.closest('label').classList.remove('ok');}
+    save('chk'+cur,arr);
+  });
+  const md=$('markdone'); const isd=done.includes(cur);
+  md.textContent=isd?'✓ 完了済み':'このステップを完了にする'; md.classList.toggle('isdone',isd);
+  $('prev').style.visibility=cur===0?'hidden':'visible';
+  $('next').style.visibility=cur===STEPS.length-1?'hidden':'visible';
+  buildStepper(); updateProg();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function updateProg(){
+  const n=done.length; $('ptxt').textContent=`${n} / ${STEPS.length} 完了`;
+  $('pfill').style.width=(n/STEPS.length*100)+'%';
+  $('celebrate').classList.toggle('show',n===STEPS.length);
+}
+$('markdone').onclick=()=>{
+  if(done.includes(cur)) done=done.filter(x=>x!==cur); else done.push(cur);
+  save('done',done); renderStep();
+  if(done.length===STEPS.length) $('celebrate').scrollIntoView({behavior:'smooth'});
+};
+$('next').onclick=()=>{if(cur<STEPS.length-1){cur++;renderStep();}};
+$('prev').onclick=()=>{if(cur>0){cur--;renderStep();}};
+$('reset').onclick=()=>{if(confirm('進捗とチェックをすべてリセットしますか？')){done=[];save('done',done);
+  STEPS.forEach((_,i)=>save('chk'+i,[])); cur=0; renderStep();}};
+
+// URL generator
+function upURL(){
+  const u=($('uname').value||'ユーザー名').trim().replace(/^@/,'');
+  const r=($('rname').value||'リポジトリ名').trim();
+  const url=`https://${u}.github.io/${r}/`;
+  $('urlout').textContent=url; $('celeurl').textContent=url;
+  save('uname',$('uname').value); save('rname',$('rname').value);
+}
+$('uname').value=load('uname',''); $('rname').value=load('rname','');
+$('uname').oninput=upURL; $('rname').oninput=upURL;
+$('urlcopy').onclick=()=>{const t=$('urlout').textContent; navigator.clipboard&&navigator.clipboard.writeText(t);
+  $('urlcopy').textContent='コピー済'; setTimeout(()=>$('urlcopy').textContent='コピー',900);};
+
+// reference checks
+$('refchecks').innerHTML=[
+ 'index.html がルート直下にある','ファイル内のパスは相対指定（./）','リポジトリは Public',
+ 'Pages：Branch = main / フォルダ = /(root)','URL は https://ユーザー名.github.io/リポジトリ名/','HTTPS で開ける'
+].map(c=>`<li><span class="k">✓</span><span>${c}</span></li>`).join('');
+
+// troubleshooting accordions
+$('accs').innerHTML=TROUBLE.map((t,i)=>`<div class="acc" data-i="${i}"><button><span>${t.q}</span><span class="caret">›</span></button><div class="abody"><div class="inner">${t.a}</div></div></div>`).join('');
+document.querySelectorAll('.acc>button').forEach(b=>b.onclick=()=>b.parentElement.classList.toggle('open'));
+
+buildStepper(); renderStep(); upURL();
+</script>
+</body>
+</html>
